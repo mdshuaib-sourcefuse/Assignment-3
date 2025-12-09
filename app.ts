@@ -39,11 +39,10 @@ let userData: User[] = [
   new User("Sana", "A.", "Khan", "sana@gmail.com", "8877665544", Roles.MANAGER, "Kolkata")
 ];
 
-// Backup for Refresh
+
 let originalData: User[] = JSON.parse(JSON.stringify(userData));
 
 
-// MAIN CLASS IMPLEMENTING CRUD INTERFACE
 
 class UserTable implements IUserCRUD {
 
@@ -59,7 +58,7 @@ class UserTable implements IUserCRUD {
   }
 
   
-  // 1. LOAD DATA
+  // LOAD DATA
   
   loadData(): void {
     try {
@@ -74,7 +73,7 @@ class UserTable implements IUserCRUD {
   }
 
   
-  // 2. REFRESH DATA
+  // REFRESH DATA
   
   refreshData(): void {
     try {
@@ -87,7 +86,7 @@ class UserTable implements IUserCRUD {
   }
 
   
-  // 3. DELETE USER
+  //  DELETE USER
   
   deleteUser(index: number): void {
     try {
@@ -100,7 +99,7 @@ class UserTable implements IUserCRUD {
   }
 
   
-  // 4. EDIT USER
+  // EDIT USER
 
   editUser(index: number): void {
     try {
@@ -113,7 +112,7 @@ class UserTable implements IUserCRUD {
   }
 
   
-  // 5. SAVE USER
+  //  SAVE USER
   
   saveUser(index: number): void {
     try {
@@ -139,7 +138,7 @@ class UserTable implements IUserCRUD {
   }
 
   
-  // 6. CANCEL EDIT
+  //  CANCEL EDIT
 
   cancelEdit(index: number): void {
     try {
@@ -161,7 +160,7 @@ class UserTable implements IUserCRUD {
       let row = `<tr>`;
 
       if (user.editing) {
-        // Editable Row
+        // Now edit  Row
         row += `
           <td><input value="${user.first}"></td>
           <td><input value="${user.middle}"></td>
@@ -182,7 +181,7 @@ class UserTable implements IUserCRUD {
           </td>
         `;
       } else {
-        // Normal Row
+        // Normal or old row display
         row += `
           <td>${user.first}</td>
           <td>${user.middle}</td>
@@ -204,5 +203,5 @@ class UserTable implements IUserCRUD {
   }
 }
 
-// GLOBAL INSTANCE
+//create object of user table instance
 const table = new UserTable();
