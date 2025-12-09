@@ -26,9 +26,7 @@ var userData = [
     new User("Rahul", "", "Verma", "rahul@gmail.com", "9988776655", Roles.USER, "Mumbai"),
     new User("Sana", "A.", "Khan", "sana@gmail.com", "8877665544", Roles.MANAGER, "Kolkata")
 ];
-// Backup for Refresh
 var originalData = JSON.parse(JSON.stringify(userData));
-// MAIN CLASS IMPLEMENTING CRUD INTERFACE
 var UserTable = /** @class */ (function () {
     function UserTable() {
         var _this = this;
@@ -40,7 +38,7 @@ var UserTable = /** @class */ (function () {
                 : _this.refreshData();
         });
     }
-    // 1. LOAD DATA
+    // LOAD DATA
     UserTable.prototype.loadData = function () {
         try {
             document.getElementById("userTable").style.display = "table";
@@ -52,7 +50,7 @@ var UserTable = /** @class */ (function () {
             alert("Failed to load data.");
         }
     };
-    // 2. REFRESH DATA
+    // REFRESH DATA
     UserTable.prototype.refreshData = function () {
         try {
             userData = JSON.parse(JSON.stringify(originalData));
@@ -63,7 +61,7 @@ var UserTable = /** @class */ (function () {
             alert("Unable to refresh data.");
         }
     };
-    // 3. DELETE USER
+    //  DELETE USER
     UserTable.prototype.deleteUser = function (index) {
         try {
             userData.splice(index, 1);
@@ -74,7 +72,7 @@ var UserTable = /** @class */ (function () {
             alert("Could not delete user.");
         }
     };
-    // 4. EDIT USER
+    // EDIT USER
     UserTable.prototype.editUser = function (index) {
         try {
             userData[index].editing = true;
@@ -85,7 +83,7 @@ var UserTable = /** @class */ (function () {
             alert("Could not enter edit mode.");
         }
     };
-    // 5. SAVE USER
+    //  SAVE USER
     UserTable.prototype.saveUser = function (index) {
         try {
             var row = this.tableBody.rows[index];
@@ -98,7 +96,7 @@ var UserTable = /** @class */ (function () {
             alert("Could not save changes.");
         }
     };
-    // 6. CANCEL EDIT
+    //  CANCEL EDIT
     UserTable.prototype.cancelEdit = function (index) {
         try {
             userData[index].editing = false;
@@ -116,11 +114,11 @@ var UserTable = /** @class */ (function () {
         userData.forEach(function (user, index) {
             var row = "<tr>";
             if (user.editing) {
-                // Editable Row
+                // Now edit  Row
                 row += "\n          <td><input value=\"".concat(user.first, "\"></td>\n          <td><input value=\"").concat(user.middle, "\"></td>\n          <td><input value=\"").concat(user.last, "\"></td>\n          <td><input value=\"").concat(user.email, "\"></td>\n          <td><input value=\"").concat(user.phone, "\"></td>\n          <td>\n            <select>\n              <option ").concat(user.role === Roles.ADMIN ? "selected" : "", ">Admin</option>\n              <option ").concat(user.role === Roles.USER ? "selected" : "", ">User</option>\n              <option ").concat(user.role === Roles.MANAGER ? "selected" : "", ">Manager</option>\n            </select>\n          </td>\n          <td><input value=\"").concat(user.address, "\"></td>\n          <td>\n            <button class=\"action-btn save-btn\" onclick=\"table.saveUser(").concat(index, ")\">Save</button>\n            <button class=\"action-btn cancel-btn\" onclick=\"table.cancelEdit(").concat(index, ")\">Cancel</button>\n          </td>\n        ");
             }
             else {
-                // Normal Row
+                // Normal or old row display
                 row += "\n          <td>".concat(user.first, "</td>\n          <td>").concat(user.middle, "</td>\n          <td>").concat(user.last, "</td>\n          <td>").concat(user.email, "</td>\n          <td>").concat(user.phone, "</td>\n          <td>").concat(user.role, "</td>\n          <td>").concat(user.address, "</td>\n          <td>\n            <button class=\"action-btn edit-btn\" onclick=\"table.editUser(").concat(index, ")\">Edit</button>\n            <button class=\"action-btn delete-btn\" onclick=\"table.deleteUser(").concat(index, ")\">Delete</button>\n          </td>\n        ");
             }
             row += "</tr>";
@@ -129,5 +127,5 @@ var UserTable = /** @class */ (function () {
     };
     return UserTable;
 }());
-// GLOBAL INSTANCE
+//create object of user table instance
 var table = new UserTable();
