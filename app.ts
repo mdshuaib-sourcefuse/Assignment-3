@@ -1,12 +1,9 @@
-
-// ENUM for Roles
 enum Roles {
   ADMIN = "Admin",
   USER = "User",
-  MANAGER = "Manager"
+  MANAGER = "Manager",
 }
 
-// MODEL CLASS for User
 class User {
   constructor(
     public first: string,
@@ -20,8 +17,6 @@ class User {
   ) {}
 }
 
-// CRUD INTERFACE
-
 interface IUserCRUD {
   loadData(): void;
   refreshData(): void;
@@ -31,26 +26,64 @@ interface IUserCRUD {
   cancelEdit(index: number): void;
 }
 
-// JSON DATA STORED IN CODE
-
-let userData: User[] = [
-  new User("Amit", "K.", "Sharma", "amit@gmail.com", "9876543210", Roles.ADMIN, "Delhi"),
-  new User("Rahul", "", "Verma", "rahul@gmail.com", "9988776655", Roles.USER, "Mumbai"),
-  new User("Sana", "A.", "Khan", "sana@gmail.com", "8877665544", Roles.MANAGER, "Kolkata")
+const userData: User[] = [
+  new User("Amit", "K", "Sharma", "amit@gmail.com", "9876543210", Roles.ADMIN, "Delhi"),
+  new User("Rahul", "P", "Verma", "rahul@gmail.com", "9988776655", Roles.USER, "Mumbai"),
+  new User("Sana", "N", "Khan", "sana@gmail.com", "8877665544", Roles.MANAGER, "Kolkata"),
 ];
 
-// Backup for Refresh
-let originalData: User[] = JSON.parse(JSON.stringify(userData));
+function validateUser(user: User): string | null {
+  if (!user.first) return "First name is required";
+  if (!user.last) return "Last name is required";
 
+  if (!user.email || user.email.indexOf("@") === -1) {
+    return "Invalid email";
+  }
 
-// MAIN CLASS IMPLEMENTING CRUD INTERFACE
+  if (!user.phone || user.phone.length !== 10) {
+    return "Phone number must be 10 digits";
+  }
+
+  if (!user.address) return "Address is required";
+
+  return null;
+}
+
+class UserStore {
+  private users: User[];
+  private original: User[];
+
+  constructor(initialData: User[]) {
+    this.users = JSON.parse(JSON.stringify(initialData));
+    this.original = JSON.parse(JSON.stringify(initialData));
+  }
+
+  getAll(): User[] {
+    return this.users;
+  }
+
+  reset(): void {
+    this.users = JSON.parse(JSON.stringify(this.original));
+  }
+
+  delete(index: number): void {
+    this.users.splice(index, 1);
+  }
+
+  setEditing(index: number, value: boolean): void {
+    this.users[index].editing = value;
+  }
+
+  update(index: number, user: User): void {
+    this.users[index] = user;
+  }
+}
 
 class UserTable implements IUserCRUD {
-
   private tableBody = document.getElementById("tableBody") as HTMLTableElement;
   private buttonLoad = document.getElementById("loadBtn") as HTMLButtonElement;
 
-  constructor() {
+  constructor(private store: UserStore) {
     this.buttonLoad.addEventListener("click", () => {
       this.buttonLoad.innerText === "Load Data"
         ? this.loadData()
@@ -58,110 +91,63 @@ class UserTable implements IUserCRUD {
     });
   }
 
-  
-  // 1. LOAD DATA
-  
   loadData(): void {
-    try {
-      document.getElementById("userTable")!.style.display = "table";
-
-      this.renderTable();
-      this.buttonLoad.innerText = "Refresh Data";
-    } catch (error) {
-      console.error("Load Error:", error);
-      alert("Failed to load data.");
-    }
+    document.getElementById("userTable")!.style.display = "table";
+    this.renderTable();
+    this.buttonLoad.innerText = "Refresh Data";
   }
 
-  
-  // 2. REFRESH DATA
-  
   refreshData(): void {
-    try {
-      userData = JSON.parse(JSON.stringify(originalData));
-      this.renderTable();
-    } catch (error) {
-      console.error("Refresh Error:", error);
-      alert("Unable to refresh data.");
-    }
+    this.store.reset();
+    this.renderTable();
   }
 
-  
-  // 3. DELETE USER
-  
   deleteUser(index: number): void {
-    try {
-      userData.splice(index, 1);
-      this.renderTable();
-    } catch (error) {
-      console.error("Delete Error:", error);
-      alert("Could not delete user.");
-    }
+    this.store.delete(index);
+    this.renderTable();
   }
-
-  
-  // 4. EDIT USER
 
   editUser(index: number): void {
-    try {
-      userData[index].editing = true;
-      this.renderTable();
-    } catch (error) {
-      console.error("Edit Error:", error);
-      alert("Could not enter edit mode.");
-    }
+    this.store.setEditing(index, true);
+    this.renderTable();
   }
 
-  
-  // 5. SAVE USER
-  
   saveUser(index: number): void {
-    try {
-      const row = this.tableBody.rows[index];
+    const row = this.tableBody.rows[index];
 
-      userData[index] = new User(
-        (row.cells[0].querySelector("input") as HTMLInputElement).value,
-        (row.cells[1].querySelector("input") as HTMLInputElement).value,
-        (row.cells[2].querySelector("input") as HTMLInputElement).value,
-        (row.cells[3].querySelector("input") as HTMLInputElement).value,
-        (row.cells[4].querySelector("input") as HTMLInputElement).value,
-        (row.cells[5].querySelector("select") as HTMLSelectElement).value as Roles,
-        (row.cells[6].querySelector("input") as HTMLInputElement).value
-      );
+    const updatedUser = new User(
+      (row.cells[0].querySelector("input") as HTMLInputElement).value,
+      (row.cells[1].querySelector("input") as HTMLInputElement).value,
+      (row.cells[2].querySelector("input") as HTMLInputElement).value,
+      (row.cells[3].querySelector("input") as HTMLInputElement).value,
+      (row.cells[4].querySelector("input") as HTMLInputElement).value,
+      (row.cells[5].querySelector("select") as HTMLSelectElement).value as Roles,
+      (row.cells[6].querySelector("input") as HTMLInputElement).value
+    );
 
-      userData[index].editing = false;
-      this.renderTable();
-
-    } catch (error) {
-      console.error("Save Error:", error);
-      alert("Could not save changes.");
+    const error = validateUser(updatedUser);
+    if (error) {
+      alert(error);
+      return;
     }
-  }
 
-  
-  // 6. CANCEL EDIT
+    updatedUser.editing = false;
+    this.store.update(index, updatedUser);
+    this.renderTable();
+  }
 
   cancelEdit(index: number): void {
-    try {
-      userData[index].editing = false;
-      this.renderTable();
-    } catch (error) {
-      console.error("Cancel Error:", error);
-      alert("Could not cancel edit.");
-    }
+    this.store.setEditing(index, false);
+    this.renderTable();
   }
 
-  
-  // RENDER UI TABLE
-  
   private renderTable(): void {
     this.tableBody.innerHTML = "";
 
-    userData.forEach((user, index) => {
+    this.store.getAll().forEach((user, index) => {
       let row = `<tr>`;
 
       if (user.editing) {
-        // Editable Row
         row += `
           <td><input value="${user.first}"></td>
           <td><input value="${user.middle}"></td>
@@ -177,12 +163,11 @@ class UserTable implements IUserCRUD {
           </td>
           <td><input value="${user.address}"></td>
           <td>
-            <button class="action-btn save-btn" onclick="table.saveUser(${index})">Save</button>
-            <button class="action-btn cancel-btn" onclick="table.cancelEdit(${index})">Cancel</button>
+            <button onclick="table.saveUser(${index})">Save</button>
+            <button onclick="table.cancelEdit(${index})">Cancel</button>
           </td>
         `;
       } else {
-        // Normal Row
         row += `
           <td>${user.first}</td>
           <td>${user.middle}</td>
@@ -192,8 +177,8 @@ class UserTable implements IUserCRUD {
           <td>${user.role}</td>
           <td>${user.address}</td>
           <td>
-            <button class="action-btn edit-btn" onclick="table.editUser(${index})">Edit</button>
-            <button class="action-btn delete-btn" onclick="table.deleteUser(${index})">Delete</button>
+            <button onclick="table.editUser(${index})">Edit</button>
+            <button onclick="table.deleteUser(${index})">Delete</button>
           </td>
         `;
       }
@@ -203,6 +188,5 @@ class UserTable implements IUserCRUD {
     });
   }
 }
-
-// GLOBAL INSTANCE
-const table = new UserTable();
+const store = new UserStore(userData);
+const table = new UserTable(store);
